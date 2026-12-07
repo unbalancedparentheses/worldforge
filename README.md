@@ -4,12 +4,14 @@ Experimental programmable 3D worlds: a deterministic scene generator, real Gauss
 
 ## Run
 
-Node.js 22.12+ and a WebGL2-capable browser for Spark.
+Use Node.js 22.12+ and npm. If you use Nix, run `nix develop` with flakes enabled to get both. Spark also requires a WebGL2-capable browser.
 
-    npm install
+    npm ci
     npm run dev
 
 Open the printed URL. Drag to orbit and scroll to zoom. Change the seed or foliage density and regenerate. The offline preview is the default; select **Use Spark 3DGS** for true Gaussian splatting. ASCII view works in the offline preview only. The offline preview can also run without dependencies using `python3 -m http.server 8000`, then visiting http://localhost:8000/. The preview is an approximate projected-and-sorted Gaussian sprite renderer, not a true anisotropic 3DGS implementation. Spark requires Vite and npm dependencies.
+
+To build the static site with Nix, run `nix build`. The build runs the unit tests and writes the site to `result/`. Run `nix flake check` to validate the flake and its build.
 
 ## Evaluation
 
@@ -37,7 +39,7 @@ Introduce a versioned world DSL, semantic geometry constraints, multi-view visua
 
 ## Limitations
 
-Original proof of concept, not Eddie Lee's source or an exact reproduction of the recording. The Spark runtime and optional external vision API have not been tested in this environment because npm registry access is blocked. The preview and generation tests can be verified locally without npm dependencies. The first successful npm install should generate a lockfile. No physics or gameplay yet.
+Original proof of concept, not Eddie Lee's source or an exact reproduction of the recording. The Spark runtime and optional external vision API have not been tested in this environment. The preview and generation tests can be verified locally without npm dependencies. No physics or gameplay yet.
 
 ## References
 
