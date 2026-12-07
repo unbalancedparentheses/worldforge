@@ -1,0 +1,14 @@
+import { makeWorld } from './world.js';
+import { preview } from './preview.js';
+const stage=document.querySelector('#viewport'),status=document.querySelector('#status'),metrics=document.querySelector('#metrics'),seed=document.querySelector('#seed'),foliage=document.querySelector('#foliage'),switcher=document.querySelector('#renderer');
+const q=new URLSearchParams(location.search);seed.value=q.get('seed')||421;foliage.value=q.get('foliage')||1;
+let current,world,mode='preview',busy=false;
+async function run(next=mode){if(busy)return;busy=true;switcher.disabled=true;document.querySelector('#regen').disabled=true;window.__worldforgeReady=false;status.textContent='GENERATING';
+ try{world=makeWorld({seed:Number(seed.value),foliage:Number(foliage.value),density:Number(q.get('density')||1),warmth:Number(q.get('warmth')||1)});current?.dispose();
+ if(next==='spark'){try{const {renderSpark}=await import('./spark.js');current=await renderSpark(stage,world);mode='spark';status.textContent='LIVE / SPARK 3DGS';}catch(error){console.warn('Spark unavailable; using preview',error);current=preview(stage,world);mode='preview';status.textContent='SPARK UNAVAILABLE / PREVIEW';}}else{current=preview(stage,world);mode='preview';status.textContent='LIVE / OFFLINE PREVIEW';}
+ metrics.textContent=world.splats.length.toLocaleString()+' splats · seed '+world.options.seed;switcher.textContent=mode==='spark'?'Use offline preview':'Use Spark 3DGS';
+ }catch(e){status.textContent='RENDER ERROR';metrics.textContent=String(e);console.error(e);}finally{busy=false;switcher.disabled=false;document.querySelector('#regen').disabled=false;}}
+switcher.onclick=()=>run(mode==='spark'?'preview':'spark');document.querySelector('#regen').onclick=()=>run();run(q.get('renderer')==='spark'?'spark':'preview');
+const ascii=document.querySelector('#ascii'),check=document.querySelector('#asciiMode'),ctx=ascii.getContext('2d'),sample=document.createElement('canvas'),sctx=sample.getContext('2d',{willReadFrequently:true});
+function asciiFrame(){requestAnimationFrame(asciiFrame);if(!check.checked||mode!=='preview'){ascii.hidden=true;return;}const source=stage.querySelector('canvas');if(!source)return;ascii.hidden=false;const w=stage.clientWidth,h=stage.clientHeight;if(ascii.width!==w||ascii.height!==h){ascii.width=w;ascii.height=h;}const cols=Math.max(1,Math.floor(w/8)),rows=Math.max(1,Math.floor(h/12));if(sample.width!==cols||sample.height!==rows){sample.width=cols;sample.height=rows;}sctx.drawImage(source,0,0,cols,rows);const d=sctx.getImageData(0,0,cols,rows).data;ctx.fillStyle='#08110c';ctx.fillRect(0,0,w,h);ctx.font='11px monospace';ctx.textBaseline='top';const chars=' .:-=+*#%@';for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=(y*cols+x)*4,r=d[i],g=d[i+1],b=d[i+2],l=(.2126*r+.7152*g+.0722*b)/255;ctx.fillStyle='rgb('+r+','+g+','+b+')';ctx.fillText(chars[Math.min(chars.length-1,Math.floor(l*chars.length))],x*8,y*12);}}
+requestAnimationFrame(asciiFrame);
